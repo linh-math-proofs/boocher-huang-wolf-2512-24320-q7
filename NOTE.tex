@@ -1,0 +1,415 @@
+\documentclass[reqno]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={Only finitely many codimension-four arithmetic obstructions in the Boij-Soderberg cone},
+  pdfauthor={Linh V. H. Le}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Qbar}{\overline{\mathbb{Q}}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\A}{\mathbb{A}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\Bl}{\operatorname{Bl}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\Sing}{\operatorname{Sing}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\trdeg}{\operatorname{trdeg}}
+\newcommand{\lc}{\operatorname{lc}}
+
+\begin{document}
+
+\title{Only finitely many codimension-four arithmetic obstructions in the Boij--S\"oderberg cone}
+\author{Linh V. H. Le}
+\email{vhlinhle@gmail.com}
+
+\begin{abstract}
+Boocher, Huang, and Wolf (\texttt{arXiv:2512.24320v1}) showed that in codimension $c = 3$ there are infinitely many non-degenerate degree sequences $D = (0, d_1, \dots, d_c)$ whose primitive Herzog--K\"uhl pure Betti vector $B(D)$ violates the Buchsbaum--Eisenbud--Horrocks rank bound $B_i(D) \ge \binom{c}{i}$ (Main Conjecture~(1)), and asked in Question~7 whether the same infinitude holds for every codimension $c \ge 4$. We answer this question in the negative at $c = 4$: there are only finitely many non-degenerate codimension-$4$ degree sequences violating Main Conjecture~(1). Every such violator lies on one of three cubic surfaces $S_r$ (for indices $i \in \{1, 3\}$) or nine quartic K3 surfaces $S_t$ (for index $i = 2$) with bounded-denominator Herzog--K\"uhl ratios. For all twelve surfaces we construct explicit $\Q$-rational strict normal crossings log resolutions by elementary point blow-ups carrying global logarithmic $2$-forms with algebraically independent ratios, so Lang--Vojta finiteness for surfaces of log general type restricts all but finitely many violators to finitely many algebraic curves. Using Siegel's theorem, explicit hyperelliptic genus computations, and an elementary Klein-$4$ tacnode argument on the unique critical surface $S_{1/2}$, we prove that no algebraic curve carries infinitely many violators. All algebraic, blow-up, and singularity calculations are accompanied by a standalone exact-arithmetic SymPy verification script.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and preliminaries}
+
+Fix a codimension $c \ge 2$. A \emph{degree sequence} of length $c$ is a strictly increasing tuple of integers $D = (0, d_1, \dots, d_c)$ with $0 = d_0 < d_1 < \dots < d_c$; it is \emph{non-degenerate} if $\gcd(d_1, \dots, d_c) = 1$. Setting
+\[
+  P_i(D) := \prod_{\substack{0 \le j \le c \\ j \ne i}} |d_i - d_j|, \qquad
+  B_i(D) := \frac{\operatorname{lcm}(P_0(D), \dots, P_c(D))}{P_i(D)}, \qquad
+  \pi_i(D) := \frac{P_0(D)}{P_i(D)} = \frac{B_i(D)}{B_0(D)},
+\]
+the vector $B(D) = (B_0(D), \dots, B_c(D)) \in \Z_{>0}^{c+1}$ is the \emph{primitive pure Betti vector} generating the extremal ray of the Boij--S\"oderberg cone associated to $D$ via the Herzog--K\"uhl equations~\cite{BHW2025,HK1984}. Following Boocher, Huang, and Wolf~\cite[Section~1]{BHW2025}, $D$ is an \emph{arithmetic obstruction to Main Conjecture~(1)} (the Buchsbaum--Eisenbud--Horrocks rank conjecture) if $B_i(D) < \binom{c}{i}$ for some $0 \le i \le c$.
+
+In~\cite[Theorem~3]{BHW2025}, the authors proved via a Pell recurrence that codimension $c = 3$ admits infinitely many non-degenerate arithmetic obstructions to Main Conjecture~(1), and asked~\cite[Question~7, first bullet]{BHW2025} whether infinitely many such degree sequences exist for every $c \ge 4$. We settle this question negatively at $c = 4$, establishing the finiteness regime posited in their Question~8.
+
+\begin{theorem}\label{thm:main}
+In codimension $c = 4$, there are only finitely many non-degenerate degree sequences $D = (0, d_1, d_2, d_3, d_4)$ whose primitive pure Betti vector $B(D)$ satisfies $B_i(D) < \binom{4}{i}$ for some $i \in \{0, 1, 2, 3, 4\}$.
+\end{theorem}
+
+The proof invokes Lang--Vojta finiteness for $S$-integral points on surfaces of log general type over $\Q$ (Alp\"oge~\cite{A2026}; see also Siegel's theorem~\cite{S1929,HS2000} for the $1$-dimensional case). Both families of surface log resolutions are built explicitly over $\Q$ by elementary point blow-ups, without appeal to abstract resolution of singularities.
+
+\subsection{Herzog--K\"uhl identities, duality, and surface decomposition}
+
+Throughout, fix $c = 4$. Non-degenerate degree sequences $D = (0, d_1, d_2, d_3, d_4)$ correspond bijectively to rational points $[d_1 : d_2 : d_3 : d_4] \in \PP^3(\Q)$ inside the open real cone $\Delta^\circ := \{0 < d_1 < d_2 < d_3 < d_4\}$. On the Zariski open set $U \subset \PP^3$ where $d_1, \dots, d_4$ are nonzero and pairwise distinct, define
+\[
+  Q_j := (-1)^j \prod_{\substack{0 \le l \le 4 \\ l \ne j}} (d_j - d_l) \quad (d_0 = 0), \qquad
+  \widetilde{\pi}_j := \frac{Q_0}{Q_j}, \qquad \widetilde{\rho}_j := \frac{Q_2}{Q_j}.
+\]
+On $\Delta^\circ$ we have $Q_j = P_j > 0$, so $\widetilde{\pi}_j = \pi_j$ and $\widetilde{\rho}_j = \rho_j := B_j / B_2$. By vanishing of fourth-order divided differences of $x^k$ ($0 \le k \le 3$), the Herzog--K\"uhl moment equations hold identically on $U$:
+\begin{equation}\label{eq:HK}
+  \sum_{j=0}^{4} (-1)^j \widetilde{\pi}_j d_j^k = 0 \qquad (k = 0, 1, 2, 3),
+\end{equation}
+with $\widetilde{\pi}_0 = 1$. In particular ($k = 0$), $B_0 - B_1 + B_2 - B_3 + B_4 = 0$.
+
+The linear involution $\iota \colon [d_1 : d_2 : d_3 : d_4] \mapsto [d_4 - d_3 : d_4 - d_2 : d_4 - d_1 : d_4]$ on $\PP^3$ preserves $\Delta^\circ$ and primitive integer tuples ($D^* = (0, d_4 - d_3, d_4 - d_2, d_4 - d_1, d_4)$) and satisfies $B_j(D^*) = B_{4-j}(D)$.
+
+Since $B_0(D) \ge 1 = \binom{4}{0}$ and $B_4(D) \ge 1 = \binom{4}{4}$, every $c = 4$ violator satisfies $B_i(D) < \binom{4}{i}$ for some $i \in \{1, 2, 3\}$:
+\begin{itemize}[leftmargin=*,itemsep=3pt]
+\item \emph{Indices $i = 1$ ($B_1 < 4$) and $i = 3$ ($B_3 < 4$):} On $\Delta^\circ$, $\pi_1(D) = \prod_{j=2}^4 \frac{d_j}{d_j - d_1} > 1$, so $1 \le B_0(D) < B_1(D) \le 3$. Thus $(B_0(D), B_1(D)) \in \{(1, 2), (1, 3), (2, 3)\}$ and $r := \pi_1(D) \in \{2, 3, \tfrac32\}$. Equivalently, $[d_1:d_2:d_3:d_4]$ lies on one of three irreducible cubic surfaces
+\[
+  S_r : F_r(d_1, d_2, d_3, d_4) := d_2 d_3 d_4 - r(d_2 - d_1)(d_3 - d_1)(d_4 - d_1) = 0, \qquad r \in \Bigl\{2,\, 3,\, \tfrac32\Bigr\}.
+\]
+By duality $\iota$, $i = 3$ violators are in bijection with $i = 1$ violators.
+
+\item \emph{Index $i = 2$ ($B_2 < 6$):} Put $R_2 := B_1 - B_0 \ge 1$ and $R_3 := B_2 - B_1 + B_0 = B_3 - B_4 = B_1(D^*) - B_0(D^*) \ge 1$. Then $B_2 = R_2 + R_3$ with $2 \le B_2 \le 5$ and $1 \le R_2 \le B_2 - 1$, so
+\[
+  t := \frac{R_2}{B_2} = \frac{\pi_1(D) - 1}{\pi_2(D)} \in T_2 := \Bigl\{\tfrac15,\, \tfrac14,\, \tfrac13,\, \tfrac25,\, \tfrac12,\, \tfrac35,\, \tfrac23,\, \tfrac34,\, \tfrac45\Bigr\}.
+\]
+Clearing denominators in $(\widetilde{\pi}_1 - 1)/\widetilde{\pi}_2 = t$ on $U$ places $[d_1:d_2:d_3:d_4]$ on one of nine irreducible quartic surfaces $S_t = V(F_t) \subset \PP^3$:
+\[
+  F_t(d_1, d_2, d_3, d_4) := t\, d_3 d_4 (d_3 - d_1)(d_4 - d_1) - (d_3 - d_2)(d_4 - d_2)\bigl((d_2 - d_1)(d_3 - d_1) + d_4(d_2 + d_3 - d_1)\bigr) = 0.
+\]
+On $S_t \cap U$, $\pi_1 = 1 + t \pi_2$ and $\pi_3 = \pi_4 + (1 - t)\pi_2$.
+\end{itemize}
+
+\subsection{Finite fibers and curve accumulation lemmas}
+
+\begin{lemma}[Finite fibers]\label{lem:fibers}
+The morphism $\Pi = (\widetilde{\pi}_1, \dots, \widetilde{\pi}_4) \colon U \to \A^4$ has finite fibers.
+\end{lemma}
+
+\begin{proof}
+In the affine chart $d_4 = 1$, differentiating~\eqref{eq:HK} for $k = 1, 2, 3$ along a tangent vector $v = (v_1, v_2, v_3)$ with $d\widetilde{\pi}_j(v) = 0$ yields $\sum_{j=1}^3 ((-1)^j \widetilde{\pi}_j v_j) d_j^{k-1} = 0$ ($k = 1, 2, 3$). Since $d_1, d_2, d_3$ are distinct and $\widetilde{\pi}_j \neq 0$ on $U$, the Vandermonde matrix is invertible, so $v = 0$. Hence $d\Pi$ is everywhere injective on $U$.
+\end{proof}
+
+We recall Siegel's theorem~\cite{S1929,HS2000}: if $C$ is a geometrically irreducible curve over $\Q$ with normalization $\widetilde{C}$ and $f \in \Q(C)$ is nonconstant with $f(P) \in \Z$ for infinitely many $P \in C(\Q)$, then $\widetilde{C}$ has genus $0$ and $f$ has at most $2$ geometric poles on $\widetilde{C}$.
+
+\begin{lemma}[Two rational poles]\label{lem:twopoles}
+If $\widetilde{C} \cong \PP^1_{\Q}$ and $f \in \Q(\widetilde{C})$ has exactly two poles, both $\Q$-rational, then $f(P) \in \Z$ for only finitely many $P \in \widetilde{C}(\Q)$.
+\end{lemma}
+
+\begin{proof}
+Move the poles to $0$ and $\infty$, writing $f(x) = g(x)/x^m$ with $g \in \Q[x]$, $g(0) \neq 0$, $m \ge 1$, and $n := \deg g - m \ge 1$. Pick $N \in \Z_{>0}$ clearing denominators of $g$. For $x = p/q$ in lowest terms, $N f(x) p^m q^n = G(p, q) \in \Z[p, q]$ is homogeneous of degree $m + n$ with $G(0, 1) = N g(0) \neq 0$ and $G(1, 0) = N \lc(g) \neq 0$. Integrality of $f(x)$ forces $p \mid N g(0)$ and $q \mid N \lc(g)$, leaving finitely many $x$.
+\end{proof}
+
+\begin{lemma}[Accumulation on curves]\label{lem:accum}
+Let $C \subset \PP^3$ be a $\Q$-irreducible curve containing an infinite set $V$ of index-$i$ violators with fixed $b = B_i$. Then:
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item $C$ is geometrically irreducible, meets $U$, and its normalization $\widetilde{C}$ has genus $0$.
+\item Every function $f_j := b Q_i / Q_j \in \Q(C)$ ($0 \le j \le 4$) takes positive integer values on $V$; some $f_j$ is nonconstant, and every nonconstant $f_j$ has at most $2$ geometric poles on $\widetilde{C}$.
+\item For every accumulation point $Q \in \widetilde{C}(\R)$ of $V$ (which exists by compactness of $\widetilde{C}(\R)$), at least one $f_j$ is unbounded near $Q$, and $Q$ is a pole of every nonconstant $f_j$ unbounded near $Q$. In particular, $[\Q(Q) : \Q] \le 2$, and every $h \in \Q(C)$ regular at $Q$ satisfies $h(Q) \in \Q(Q)$.
+\item If some $f_j$ is bounded on an infinite subset of $V$, then $f_j$ is constant on $C$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+If $C$ were reducible over $\Qbar$, every rational point of $C(\Q)$ would lie in the finite intersection of its $\Gal(\Qbar/\Q)$-conjugate components, contradicting $|V| = \infty$. Since $V \subset U$, $C$ meets $U$. If all $f_j$ were constant on $C$ (or bounded on an infinite subset of $V$), infinitely many points of $V$ would share the same integer vector $(f_0, \dots, f_4)$ and hence the same value of $\Pi$, contradicting Lemma~\ref{lem:fibers}. Thus some $f_j$ is nonconstant, and Siegel's theorem yields genus $0$ and at most $2$ geometric poles. Any $f_j$ unbounded near $Q$ must have a pole at $Q$, whose $\Gal(\Qbar/\Q)$-orbit lies in the pole set of size at most $2$, so $[\Q(Q) : \Q] \le 2$. A bounded integer-valued function on an infinite subset repeats a value infinitely often and is therefore constant on $C$.
+\end{proof}
+
+\section{Finiteness for indices $i \in \{1, 3\}$}
+
+By duality $\iota$, it suffices to show that $V_r := \{D \in \Delta^\circ \text{ primitive} : \pi_1(D) = r,\ B_0(D) = B_0\}$ is finite for each of the three pairs $(r, B_0) \in \{(2, 1), (3, 1), (\tfrac32, 2)\}$.
+
+\begin{theorem}\label{thm:sr-curves}
+For each $r \in \{2, 3, \tfrac32\}$, every algebraic curve $C \subset \PP^3$ contains only finitely many points of $V_r$.
+\end{theorem}
+
+\begin{proof}
+Suppose a $\Q$-irreducible curve $C \subset S_r$ carries an infinite subset $V \subset V_r$ with fixed $L = B_0 \in \{1, 2\}$. By Lemma~\ref{lem:accum}, $C$ is geometrically irreducible, $\widetilde{C}$ has genus $0$, and $V$ has an accumulation point $Q \in \widetilde{C}(\R)$ with $[\Q(Q) : \Q] \le 2$.
+
+Set $x_j := 1 - d_1/d_j$ ($j = 2, 3, 4$). On $S_r \cap \Delta^\circ$, we have $0 < x_2 < x_3 < x_4 < 1$, $x_2 x_3 x_4 = 1/r$ (hence $x_j \in [1/r, 1]$), and
+\[
+  \pi_j = \frac{(1 - x_j)^3}{x_j \prod_{l \in \{2,3,4\},\, l \ne j} |x_j - x_l|} \qquad (j = 2, 3, 4).
+\]
+Being bounded on $V$, each $x_j$ is regular at $Q$, with limit $\xi = (x_2(Q), x_3(Q), x_4(Q))$ satisfying $1/r \le \xi_2 \le \xi_3 \le \xi_4 \le 1$ and $\xi_2 \xi_3 \xi_4 = 1/r$. By Lemma~\ref{lem:accum}(3), some $\pi_j$ is unbounded near $Q$, so two coordinates of $\xi$ must coincide. There are three exhaustive cases:
+\begin{itemize}[leftmargin=*,itemsep=3pt]
+\item \emph{Case (a): $\xi_2 = \xi_3 < \xi_4$.} Then $\pi_4 \to (1 - \xi_4)^3 / (\xi_4(\xi_4 - \xi_2)^2) < \infty$ (if $\xi_4 = 1$ then $\pi_4 \to 0$, impossible since $\pi_4 \ge 1/L$). By Lemma~\ref{lem:accum}(4), $\widetilde{\pi}_4 \equiv k \in \Q_{>0}$ on $C$, so $C \subset F_k := S_r \cap \{\widetilde{\pi}_4 = k\}$. With $u := 1/x_4$ and $\sigma := x_2 + x_3$, we have $x_2 x_3 = u/r$ and $\sigma = N_k(u)/u$ where $N_k(u) = 1 + u^3/r - (u - 1)^3/k$. Thus $F_k$ is birational via $(x_2, x_3, x_4) \mapsto (u, u(x_2 - x_3))$ to the hyperelliptic curve $Y^2 = f_k(u) := N_k(u)^2 - 4u^3/r$. Clearing denominators, $r^2 k^2 f_k(u)$ has leading coefficient $(k - r)^2$ and discriminant
+\[
+  \disc_u(r^2 k^2 f_k) = 2\,985\,984\, k^{10} r^{10} (r - k)^3 (k + 1)^3 (r - 1)^3 (r - 1 - k).
+\]
+For $r \in \{2, 3, \tfrac32\}$ and $k > 0$: if $k \notin \{r, r - 1\}$, $f_k$ is a squarefree sextic (genus $2$); if $k \in \{r, r - 1\}$, the squarefree odd-multiplicity part of $f_k$ has degree $3$ or $4$ with nonzero discriminant (genus $1$). In every case $F_k$ is irreducible of genus at least $1$, contradicting genus $0$.
+
+\item \emph{Case (b): $\xi_2 < \xi_3 = \xi_4$.} Since $\xi_2 < 1$, $\pi_2 \to (1 - \xi_2)^3 / (\xi_2(\xi_3 - \xi_2)^2) < \infty$ (including at the corner $(1/r, 1, 1)$, where $\pi_2 \to r - 1$). Thus $\widetilde{\pi}_2 \equiv k \in \Q_{>0}$ on $C$, placing $C$ inside $G_k := S_r \cap \{\widetilde{\pi}_2 = k\}$, which is birational to $Y^2 = g_k(x) := (1/r + x^3 - (1 - x)^3/k)^2 - 4x^3/r$. Its cleared-denominator leading coefficient is $r^2(k + 1)^2 \neq 0$ and its discriminant equals that of Case~(a), again forcing genus $2$ or $1$, contradiction.
+
+\item \emph{Case (c): $\xi_2 = \xi_3 = \xi_4$.} Then $\xi_2 = r^{-1/3}$. Since $x^3 - r$ is irreducible over $\Q$ for $r \in \{2, 3, \tfrac32\}$, $[\Q(\xi_2) : \Q] = 3$, contradicting Lemma~\ref{lem:accum}(3). \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{theorem}\label{thm:sr-finite}
+For each $(r, B_0) \in \{(2, 1), (3, 1), (\tfrac32, 2)\}$, the set $V_r$ is finite. Hence the sets of $c = 4$ violators at indices $i = 1$ and $i = 3$ are finite.
+\end{theorem}
+
+\begin{proof}
+Write $r = r_{\mathrm{num}}/r_{\mathrm{den}} \in \{2/1, 3/1, 3/2\}$ with $B_0 = r_{\mathrm{den}} \in \{1, 2\}$, and let $K := \Q(S_r) \cong \Q(x_2, x_4)$ via $x_3 = 1/(r x_2 x_4)$. In $K$,
+\[
+  \pi_2 = \frac{r x_4 (1 - x_2)^3}{(1 - r x_2^2 x_4)(x_4 - x_2)}, \qquad
+  \pi_4 = \frac{r x_2 (1 - x_4)^3}{(x_4 - x_2)(r x_2 x_4^2 - 1)}, \qquad
+  \pi_3 = \pi_2 + \pi_4 + 1 - r.
+\]
+
+\emph{Step 1 (Integral projective model $Y \subset \PP^3$).} Eliminating $x_4$ between $\pi_2$ and $\pi_4$ yields an irreducible degree-$6$ polynomial $P_r(\pi_2, \pi_4, X) \in \Z[\pi_2, \pi_4][X]$ satisfied by $x_2$, with leading coefficient $r_{\mathrm{num}}^2 (r_{\mathrm{den}}\pi_4 - r_{\mathrm{num}})(\pi_2 + \pi_4 + 1)(\pi_2 + 1)^2$. Setting
+\[
+  S_{\mathrm{int}}(p_2, p_4) := r_{\mathrm{num}}(r_{\mathrm{den}} p_4 - r_{\mathrm{num}})(p_2 + p_4 + 1)(p_2 + 1) \in \Z[p_2, p_4], \qquad w := S_{\mathrm{int}}(\pi_2, \pi_4)\, x_2 \in K,
+\]
+the rescaled polynomial $M_r(p_2, p_4, W) := \sum_{k=0}^6 (P_{r,k} S_{\mathrm{int}}^{6-k} / P_{r,6}) W^k$ is monic of degree $6$ in $W$ over $\Z[p_2, p_4]$. Let $Y \subset \PP^3$ be the projective model with generic point $[1 : \pi_2 : \pi_4 : w]$ and boundary hyperplane $H_0 := \{X_0 = 0\}$ (so $\Q(\pi_2, \pi_4, w) = K$, since reducing the cubic for $x_4$ from $\pi_4$ modulo the quadratic from $\pi_2$ expresses $x_4$ rationally in $(\pi_2, \pi_4, x_2)$). Because every valuation subring $O \supseteq \Q$ of $K$ is integrally closed and $M_r(\pi_2, \pi_4, w) = 0$ is monic over $\Z[\pi_2, \pi_4]$, the generic point lies off the boundary $H_0$ over $O$ (meaning $\pi_2, \pi_4, w \in O$) if and only if $\pi_2 \in O$ and $\pi_4 \in O$.
+
+\emph{Step 2 (Explicit $\Q$-SNC resolution and logarithmic $2$-forms).} Define three rational $2$-forms on $S_r$:
+\[
+  \omega_0 := \frac{dx_2 \wedge dx_4}{(x_4 - x_2)(r x_2 x_4^2 - 1)}, \qquad
+  \omega_1 := (1 - x_4)\,\omega_0, \qquad
+  \omega_2 := \frac{-r x_2 x_4(x_4 - x_2)}{r x_2^2 x_4 - 1}\,\omega_0.
+\]
+Their ratios $g_1 := \omega_1/\omega_0 = 1 - x_4$ and $g_2 := \omega_2/\omega_0$ satisfy $x_4 = 1 - g_1$ and the quadratic relation $r x_4 (g_2 - 1) x_2^2 + r x_4^2 x_2 - g_2 = 0$, so $K$ is algebraic of degree $2$ over $\Q(g_1, g_2)$, proving $\trdeg_{\Q} \Q(g_1, g_2) = 2$.
+
+In homogeneous coordinates on $S_r$, up to sign $\omega_0, \omega_1, \omega_2$ coincide with $\omega_{Q_3}, \omega_{Q_1}, \omega_{Q_4}$, where
+\[
+  \omega_Q := \frac{Q(d_1, d_2, d_3, d_4)}{(d_2 - d_3)(d_2 - d_4)(d_3 - d_4)}\,\Res_{S_r}\!\left(\frac{\Omega}{F_r}\right), \qquad
+  Q_1 = d_1(d_2 - d_3),\ Q_3 = d_4(d_2 - d_3),\ Q_4 = d_3(d_2 - d_4).
+\]
+The singular locus of $S_r$ over $\Qbar$ consists of exactly three $A_1$ nodes $N_2 = (0:1:0:0)$, $N_3 = (0:0:1:0)$, $N_4 = (0:0:0:1)$. Blowing up:
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item the three nodes $N_2, N_3, N_4$ (yielding $(-2)$-curves $G_2, G_3, G_4$),
+\item the degree-$3$ closed point $Q = \{(\theta_k : 1 : 1 : 1) : r(1 - \theta_k)^3 = 1\}$ (yielding a smooth $\Q$-irreducible curve $E$),
+\item the six smooth double-collision points $p_2 = (1:0:0:1)$, $p_3 = (1:1:1:0)$ on $C_{23} := S_r \cap \{d_2 = d_3\}$ and their $S_3$-images on $C_{24}, C_{34}$ once each, and
+\item the three smooth double-collision points $(0:1:1:0)$, $(0:1:0:1)$, $(0:0:1:1)$ twice each (second center at the unique $\Q$-rational intersection of the first exceptional curve with $\widetilde{C}_{ij}$),
+\end{enumerate}
+produces a smooth projective surface $X_r$ over $\Q$ on which $\varphi = (\pi_2, \pi_4) \colon X_r \to \PP^1 \times \PP^1$ is a regular morphism with reduced polar divisor
+\[
+  D_r := \varphi^{-1}\bigl((\{\infty\}\times \PP^1) \cup (\PP^1 \times \{\infty\})\bigr)_{\mathrm{red}} = E + \widetilde{C}_{23} + \widetilde{C}_{24} + \widetilde{C}_{34},
+\]
+which is strict normal crossings over $\Q$. Every exceptional curve over $N_2, N_3, N_4$ and the nine double-collision points is strictly interior ($\pi_2, \pi_4$ are finite there), and direct local coordinate checks show $\omega_0, \omega_1, \omega_2 \in H^0(X_r, \Omega^2_{X_r/\Q}(\log D_r))$:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item At $N_2, N_3, N_4$: $F_r$ vanishes to order $2$, the denominator linear form vanishes to order $1$, and each $Q_k$ vanishes to order at least $1$, so $\ord_{G_j}(\omega_i) \ge 0$.
+\item At $Q$: in the chart $d_2 = 1$ with $a_3 = 1 + u$, $a_4 = 1 + uv$, we have $\partial F_r/\partial a_1$ invertible at $Q$ and exact $\Q$-rational partial fractions
+\[
+  \omega_{Q_1} = \frac{a_1}{\partial F_r/\partial a_1}\!\left(\frac{du}{u}\wedge\frac{dv}{v} - \frac{du}{u}\wedge\frac{d(1-v)}{1-v}\right),\qquad
+  \omega_{Q_3} = \frac{1+uv}{\partial F_r/\partial a_1}\!\left(\frac{du}{u}\wedge\frac{dv}{v} - \frac{du}{u}\wedge\frac{d(1-v)}{1-v}\right),
+\]
+and $\omega_{Q_4} = -\frac{1+u}{\partial F_r/\partial a_1}\left(\frac{du}{u}\wedge\frac{d(1-v)}{1-v}\right)$, certifying at most simple logarithmic poles along $E$ and $\widetilde{C}_{ij}$.
+\item At each double-collision point: blowing up a smooth point of a single boundary component $\widetilde{C}_{ij}$ is log-crepant ($\ord_{E_{\mathrm{exc}}}(\omega_i) \ge 0$).
+\end{itemize}
+By properness of $X_r/\Q$, every valuation subring $O \supseteq \Q$ of $K$ has a unique center $\xi \in X_r$; $\xi \in D_r$ precisely when $\pi_2 \notin O$ or $\pi_4 \notin O$ (off-boundary fails). Picking a closed point $q \in \overline{\{\xi\}}$ (outside $D_r$ when $\xi \notin D_r$), the local $\OO_{X_r, q}$-bases of $\Omega^2_{X_r/\Q}(\log D_r)_q$ directly verify the valuation-ring logarithmic condition for $\omega_0, \omega_1, \omega_2$. Thus $(Y, H_0)$ is of log general type.
+
+\emph{Step 3 (Lang--Vojta finiteness and conclusion).} For every $D \in V_r$, we have $\pi_2(D), \pi_4(D) \in \Z[\tfrac12]$ and hence $w(D) \in \Z[\tfrac12]$ via the monic equation $M_r = 0$, so $y(D) = [1 : \pi_2(D) : \pi_4(D) : w(D)] \in Y(\Q)$ is a $\Z[\tfrac12]$-integral point off $H_0$. By Lang--Vojta finiteness for varieties of log general type~\cite{A2026} (applied with $T = \{\tfrac12\}$), there exists a homogeneous polynomial $G \in \Q[X_0, X_1, X_2, X_3]$ nonvanishing on $Y$ such that only finitely many points $y(D)$ satisfy $G(y(D)) \neq 0$.
+
+Violators with $\pi_4(D) = r$ lie on the curve $S_r \cap \{\pi_4 = r\}$, which is finite by Theorem~\ref{thm:sr-curves}. For every other $y(D)$ with $G(y(D)) \neq 0$, we have $S_{\mathrm{int}}(\pi_2, \pi_4) \neq 0$, which recovers $x_2 = w / S_{\mathrm{int}}(\pi_2, \pi_4) > 0$, after which $x_4$ satisfies the non-degenerate quadratic
+\[
+  \pi_2 r x_2^2\, x_4^2 + \bigl(r(1 - x_2)^3 - \pi_2(1 + r x_2^3)\bigr) x_4 + \pi_2 x_2 = 0,
+\]
+giving at most $2$ violators per point $y(D)$. Finally, violators with $G(y(D)) = 0$ lie in a proper Zariski-closed subset of the irreducible surface $S_r$, hence in a finite union of curves and points, each finite by Theorem~\ref{thm:sr-curves}. Thus $V_r$ is finite.
+\end{proof}
+
+\section{Finiteness for index $i = 2$}
+
+Every $c = 4$, $i = 2$ violator ($B_2 < 6$) has $t = (B_1 - B_0)/B_2 \in T_2$ ($|T_2| = 9$) and lies on the quartic surface $S_t = V(F_t) \subset \PP^3$.
+
+\begin{theorem}[Curve reduction to $S_{1/2}$]\label{thm:st-curves}
+Let $C \subset \PP^3$ be a $\Q$-irreducible curve carrying infinitely many $c = 4$, $i = 2$ violators. Then:
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item $C$ is geometrically irreducible, $C \subset S_{1/2}$, and $\widetilde{C}$ has genus $0$;
+\item $q^* := (0 : 1 : 2 : 2) \in C$, and $q^*$ is the unique real accumulation point of the violators on $C$;
+\item on the normalization $\nu \colon \widetilde{C} \to C \subset S_{1/2}$, every pole of $\rho_0 = Q_2/Q_0$ and every pole of $\rho_4 = Q_2/Q_4$ maps under $\nu$ to $q^*$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Pass to an infinite subset $V \subset C(\Q)$ of $i = 2$ violators with fixed $b = B_2 \in \{2, 3, 4, 5\}$ and fixed $R_2 = B_1 - B_0 \in \{1, \dots, b - 1\}$, so $t = R_2/b \in T_2$ is fixed and $C \subset S_t$. By Lemma~\ref{lem:accum}, $C$ is geometrically irreducible, $\widetilde{C}$ has genus $0$, and $V$ has an accumulation point $Q \in \widetilde{C}(\R)$ with $[\Q(Q) : \Q] \le 2$.
+
+Set $s := d_1/(d_2 - d_1)$, $y_3 := 1 - d_2/d_3$, $y_4 := 1 - d_2/d_4$, $p := y_3 y_4$, and $\tau := y_3 + y_4$. On $\Delta^\circ$, $0 < y_3 < y_4 < 1$, $0 < p < 1$, and
+\begin{align*}
+  \rho_0 &= \frac{p}{s}, &
+  \rho_1 - \rho_0 &= \frac{p\bigl(s^2 + s(3 - p) + 3 - \tau\bigr)}{1 + s\tau + s^2 p} = t, \\
+  \rho_3 &= \frac{y_4(1 - y_3)^3}{(1 + s y_3)(y_4 - y_3)}, &
+  \rho_4 &= \frac{y_3(1 - y_4)^3}{(1 + s y_4)(y_4 - y_3)}.
+\end{align*}
+Since $B_0 = b\rho_0 \ge 1$, we have $0 < s \le bp < b$, so $s, y_3, y_4$ are bounded on $V$ and regular at $Q$.
+
+\emph{Step 1 ($B_0$ and $B_4$ are unbounded on every infinite subset of $V$).} If $B_0$ were bounded on an infinite subset, Lemma~\ref{lem:accum}(4) would force $B_0 \equiv \beta_0 \in \Z_{>0}$ on $C$, giving $\widetilde{\pi}_2 \equiv r := b/\beta_0 > 0$ and $\widetilde{\pi}_1 \equiv k := (\beta_0 + R_2)/\beta_0 > 1$ (with $k \neq r + 1$ since $R_3 = b - R_2 \ge 1$). Putting $a := 1/s$, $\widetilde{\pi}_2 = r$ gives $p = 1/(ra)$ and $\widetilde{\pi}_1 = (1 + a)^3/(a^3 + a^2\tau + 1/r) = k$ is linear in $\tau$. Thus $\{\widetilde{\pi}_2 = r, \widetilde{\pi}_1 = k\}$ is birational to $Y^2 = \tau^2 - 4p = h_k(a)/(r^2 k^2 a^4)$, where the sextic $h_k \in \Q[a]$ has leading coefficient $r^2(k - 1)^2 \neq 0$ and discriminant
+\[
+  \disc_a(h_k) = 2\,985\,984\, k^{10} r^{10} (r - k)^3 (k - 1)^3 (r + 1)^3 (r + 1 - k).
+\]
+If $k \neq r$, $h_k$ is a squarefree sextic (genus $2$); if $k = r > 1$, $h_r(a) = r^2 a^2 q_r(a)$ where the quartic $q_r$ has discriminant $-6912 r^2 (r - 1)^3 (r + 1)^3 \neq 0$ (genus $1$). Both contradict genus $0$. By duality $\iota$, $B_4$ is also unbounded on every infinite subset of $V$.
+
+\emph{Step 2 (Forced limit $t = \tfrac12$ and $q^* = (0:1:2:2)$).} By Step~1, $\rho_0 \to \infty$ and $\rho_4 \to \infty$ near $Q$. Since $p \le 1$, $\rho_0 = p/s \to \infty$ forces $s(Q) = 0$; since $1 + s y_4 \ge 1$, $\rho_4 \to \infty$ forces $y_3(Q) = y_4(Q) =: y \in [0, 1]$. Evaluating $\rho_1 - \rho_0 = t$ at $s = 0$, $y_3 = y_4 = y$ gives
+\[
+  t = y^2(3 - 2y) \iff 2y^3 - 3y^2 + t = 0.
+\]
+By Lemma~\ref{lem:accum}(3), $[\Q(y) : \Q] \le [\Q(Q) : \Q] \le 2$. However, for all eight values $t \in T_2 \setminus \{\tfrac12\}$, the cubic $2y^3 - 3y^2 + t$ is irreducible over $\Q$, contradiction. Hence $t = \tfrac12$, where $2y^3 - 3y^2 + \tfrac12 = (2y - 1)(y^2 - y - \tfrac12)$ has unique root $y = \tfrac12$ in $[0, 1]$. Thus $s(Q) = 0$ and $d_2/d_3 = d_2/d_4 = 1 - y = \tfrac12$ at $Q$, giving $\nu(Q) = (0:1:2:2) = q^*$.
+
+\emph{Step 3 (All poles of $\rho_0, \rho_4$ lie over $q^*$).} By Lemma~\ref{lem:accum}(2)--(3), the pole set of $f_0 = b\rho_0$ on $\widetilde{C}$ is $\Gal(\Qbar/\Q)$-stable of size at most $2$ and contains $Q$. If $Q$ is $\Q$-rational, Lemma~\ref{lem:twopoles} precludes a second pole; if $[\Q(Q) : \Q] = 2$, the two poles are $Q$ and its Galois conjugate $Q^\sigma$, and $\nu(Q^\sigma) = (\nu(Q))^\sigma = q^*$ since $q^* \in \PP^3(\Q)$. The same holds for $f_4 = b\rho_4$.
+\end{proof}
+
+\begin{theorem}[Non-density on all nine K3 surfaces $S_t$]\label{thm:st-nondense}
+For each $t \in T_2$, all but finitely many $c = 4$, $i = 2$ violators on $S_t$ lie on finitely many irreducible curves on $S_t$. In particular, for every $t \in T_2 \setminus \{\tfrac12\}$, $S_t$ contains only finitely many $i = 2$ violators.
+\end{theorem}
+
+\begin{proof}
+Fix $t \in T_2$. Note that duality $\iota$ satisfies $F_{1-t}(\iota(d)) = -F_t(d)$, giving an isomorphism $\iota \colon S_t \xrightarrow{\sim} S_{1-t}$ on $T_2$.
+
+\emph{Step 1 (Minimal K3 surface $\widetilde{S}_t$ and smooth elliptic polar quartics).} Exact Gr\"obner-basis computation in all four affine charts across all $t \in T_2$ shows that $S_t$ is irreducible with singular locus over $\Qbar$ of exact size $8$, all $\Q$-rational isolated rational double points:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item four $A_1$ points: $p_1 = (1:0:0:0)$, $p_2 = (0:0:1:0)$, $p_5 = (0:0:0:1)$, $p_8 = (1:1:1:1)$;
+\item four $A_2$ points: $p_3 = (1:0:1:0)$, $p_4 = (1:1:1:0)$, $p_6 = (1:0:0:1)$, $p_7 = (1:1:0:1)$.
+\end{itemize}
+One ambient point blow-up of $\PP^3$ at each $p_1, \dots, p_8$ is smooth in every chart, introducing $4 \cdot 1 + 4 \cdot 2 = 12$ exceptional $(-2)$-curves and yielding the minimal smooth K3 surface $\widetilde{S}_t$ over $\Q$, on which the Poincar\'e residue $\Omega_0 = \Res_{S_t}(\Omega/F_t)$ is regular and nowhere-vanishing ($K_{\widetilde{S}_t} = 0$).
+
+The plane quartics $Z_A := \{d_1 = 0\} \cap S_t$ and $Z_E := \{d_3 = d_4\} \cap S_t$ are irreducible with $\Sing(Z_A) = \{p_2, p_5\}$ and $\Sing(Z_E) = \{p_1, p_8\}$; each avoids the other six singularities of $S_t$ and has ordinary nodes at its two singular points (Hessian determinants $4(t-1) \neq 0$ and $-4t \neq 0$). Hence on $\widetilde{S}_t$, the strict transforms $\widetilde{Z}_A$ and $\widetilde{Z}_E$ are smooth elliptic curves ($\widetilde{Z}_A^2 = \widetilde{Z}_E^2 = 0$ by K3 adjunction). Direct chart checks verify $\ord_{E_{p_2}}(d_2/d_1) = \ord_{E_{p_5}}(d_2/d_1) = 0$ and $\ord_{E_{p_1}}((d_2 - d_4)/(d_3 - d_4)) = \ord_{E_{p_8}}((d_2 - d_4)/(d_3 - d_4)) = 0$, giving
+\begin{align*}
+  \omega_0 := \Omega_0 &\in H^0(\widetilde{S}_t, \Omega^2_{\widetilde{S}_t}), \\
+  \omega_1 := \frac{d_2}{d_1}\,\Omega_0 &\in H^0\bigl(\widetilde{S}_t, \Omega^2_{\widetilde{S}_t}(\log \widetilde{Z}_A)\bigr), \\
+  \omega_2 := \frac{d_2 - d_4}{d_3 - d_4}\,\Omega_0 &\in H^0\bigl(\widetilde{S}_t, \Omega^2_{\widetilde{S}_t}(\log \widetilde{Z}_E)\bigr).
+\end{align*}
+
+\emph{Step 2 (Segre graph model $Y \subset \PP^{15}$).} Let $Y \subset \PP^{15}$ be the projective closure of the Segre image of the graph $(\mathrm{id}, [1:\widetilde{\rho}_0], [1:\widetilde{\rho}_4]) \colon S_t \dashrightarrow \PP^3 \times \PP^1 \times \PP^1$, with coordinates $Y_{(i,a,b)} := (d_i/d_4) U_a V_b$ ($i \in \{4,1,2,3\}$, $a,b \in \{0,1\}$, $U = (1, \widetilde{\rho}_0)$, $V = (1, \widetilde{\rho}_4)$), and boundary locus $B := Y \cap V(g)$ cut out by the four $(a, b) = (0, 0)$ coordinates $g = (X_{(i,0,0)})$. For any valuation subring $O$ of $K = \Q(S_t)$ (or $\Q$), choosing indices maximizing valuation in each Segre factor shows immediately that a Segre point lies off $V(g)$ over $O$ if and only if $\widetilde{\rho}_0 \in O$ and $\widetilde{\rho}_4 \in O$.
+
+\emph{Step 3 (Explicit $5$-point $\Q$-SNC resolution $\widetilde{X}_t \to Y$).} Across all $12$ ADE $(-2)$-curves of $\widetilde{S}_t$, exact local power-series checks show $\ord_E(\widetilde{\rho}_0) \ge 0$ and $\ord_E(\widetilde{\rho}_4) \ge 0$. On $S_t \cap \{d_3 = 0\}$ and $S_t \cap \{d_4 = 0\}$, $F_t$ factors into four lines each:
+\[
+  F_t(d_1, d_2, 0, d_4) = d_2(d_4 - d_2)(d_2 - d_1)(d_4 - d_1), \qquad
+  F_t(d_1, d_2, d_3, 0) = d_2(d_3 - d_2)(d_2 - d_1)(d_3 - d_1).
+\]
+Six of these eight lines cancel against the numerator $(d_2 - d_1)(d_3 - d_2)(d_4 - d_2)$ of $\widetilde{\rho}_0$, leaving only $L_7 := \{d_1 = d_4,\ d_3 = 0\}$ and $L_{10} := \{d_1 = d_3,\ d_4 = 0\}$ alongside $Z_A$. Thus on $\widetilde{S}_t$, $\operatorname{div}(\widetilde{\rho}_0) = Z_0 - P_0$ and $\operatorname{div}(\widetilde{\rho}_4) = Z_4 - P_4$ with
+\[
+  P_0 = \widetilde{Z}_A + \widetilde{L}_7 + \widetilde{L}_{10}, \qquad P_4 = \widetilde{Z}_E + \widetilde{L}_7 + \widetilde{L}_{10}.
+\]
+The four curves $Z_A, Z_E, L_7, L_{10}$ hit the eight singularities of $S_t$ in four pairwise disjoint pairs ($\{p_2, p_5\}$, $\{p_1, p_8\}$, $\{p_6, p_7\}$, $\{p_3, p_4\}$). Away from the smooth point $p_0 := (0:1:0:0)$, $L_7$ and $L_{10}$ meet no other component of $P_0, P_4$, while at $p_0$ all four curves are smooth with pairwise distinct tangent directions in $T_{p_0} S_t$. Hence $\widetilde{Z}_A \cdot \widetilde{L}_7 = \widetilde{Z}_A \cdot \widetilde{L}_{10} = \widetilde{L}_7 \cdot \widetilde{L}_{10} = 1$, and by K3 adjunction ($\widetilde{L}_7^2 = \widetilde{L}_{10}^2 = -2$),
+\[
+  Z_0 \cdot P_0 = P_0^2 = (\widetilde{Z}_A + \widetilde{L}_7 + \widetilde{L}_{10})^2 = 0 - 2 - 2 + 2(1 + 1 + 1) = 2.
+\]
+Blowing up the two smooth $\Q$-rational points $q_1 := (0:1:0:1)$ and $q_2 := (0:1:1:0)$ on $Z_A \setminus \{p_0, p_2, p_5\}$ gives $\ord_{E_{q_j}}(\widetilde{\rho}_0) = 0$ with nonconstant linear leading term $t(b - 1)$ on $E_{q_j}$. This simultaneously exhausts $Z_0 \cdot P_0 = 2$ (proving $\{q_1, q_2\}$ is the \emph{entire} base locus of $\widetilde{\rho}_0$ on $\widetilde{S}_t$) and resolves $\widetilde{\rho}_0$ to a regular morphism with $E_{q_1}, E_{q_2}$ strictly interior. By duality $\iota$, the exact base locus of $\widetilde{\rho}_4$ is $\{q_3, q_4\}$ with $q_3 := (1:0:1:1)$ and $q_4 := (1:1:0:0)$, resolved by one blow-up each with strictly interior $E_{q_3}, E_{q_4}$.
+
+Now set $\widetilde{X}_t := \Bl_{p_0, q_1, q_2, q_3, q_4}(\widetilde{S}_t)$ with $\sigma \colon \widetilde{X}_t \to \widetilde{S}_t$ and regular birational morphism $\mu \colon \widetilde{X}_t \to Y \subset \PP^{15}$. On $E_0 := E_{p_0}$ we have $\ord_{E_0}(\widetilde{\rho}_0) = \ord_{E_0}(\widetilde{\rho}_4) = -3 < 0$, so the reduced boundary divisor is
+\[
+  \Delta_t := \mu^{-1}(Y \cap V(g))_{\mathrm{red}} = \widetilde{Z}_A + \widetilde{Z}_E + \widetilde{L}_7 + \widetilde{L}_{10} + E_0.
+\]
+Blowing up $p_0$ separates the four tangent directions into four transverse intersections with $E_0$; away from $p_0$, $\widetilde{Z}_A \cap \widetilde{Z}_E$ consists of the three roots of $2y^3 - 3y^2 + t = 0$ (discriminant $-108 t(t - 1) \neq 0$), which are transverse intersections away from $\{q_1, \dots, q_4\}$ and the eight singularities. Hence $\Delta_t$ is $\Q$-SNC. Moreover, blowing up $p_0, q_1, q_2$ is log-crepant for $\omega_1$ ($\ord_{E_k}(\sigma^*\omega_1) = 0$) and blowing up $q_3, q_4$ gives order $+1$, and symmetrically for $\omega_2$, so $\sigma^*\omega_0, \sigma^*\omega_1, \sigma^*\omega_2 \in H^0(\widetilde{X}_t, \Omega^2_{\widetilde{X}_t/\Q}(\log \Delta_t))$. The exact Jacobian $d(d_2/d_1) \wedge d((d_2 - d_4)/(d_3 - d_4)) \not\equiv 0$ on $S_t$ confirms algebraic independence of the ratios $\omega_1/\omega_0$ and $\omega_2/\omega_0$. As in Theorem~\ref{thm:sr-finite}, properness of $\mu$ transfers this to every valuation subring $O \supseteq \Q$ of $K$, certifying that $(Y, Y \cap V(g))$ is of log general type.
+
+\emph{Step 4 (Lang--Vojta finiteness).} Since $B_2 \in \{2, 3, 4, 5\}$ divides $30$, every $i = 2$ violator $D$ on $S_t$ has $\rho_0(D), \rho_4(D) \in \Z[\tfrac1{30}]$ and maps injectively to a $\Z[\tfrac1{30}]$-integral point $y(D) \in Y(\Q)$ off $V(g)$. By Lang--Vojta finiteness~\cite{A2026} (with $T = \{\tfrac1{30}\}$), all but finitely many violators lie in a proper Zariski-closed subset of $Y$, hence on finitely many irreducible curves on $S_t$. For $t \in T_2 \setminus \{\tfrac12\}$, Theorem~\ref{thm:st-curves} shows each such curve contains only finitely many violators.
+\end{proof}
+
+\begin{theorem}[No admissible curves on $S_{1/2}$]\label{thm:s12-curves}
+There is no irreducible algebraic curve $C \subset S_{1/2} \subset \PP^3_{\C}$ (of any degree $e \ge 1$ and any genus $g \ge 0$) such that:
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item $q^* = (0 : 1 : 2 : 2) \in C$;
+\item $C \not\subset V\bigl(d_1 d_3 d_4 (d_4 - d_1)(d_4 - d_3)\bigr)$ (so $\rho_0|_C, \rho_4|_C \in \C(\widetilde{C})$ are well-defined);
+\item on the normalization $\nu \colon \widetilde{C} \to C \subset S_{1/2}$, every pole of $\rho_0$ and every pole of $\rho_4$ maps under $\nu$ to $q^*$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Set $F := 2 F_{1/2}$ and introduce the Klein-$4$ symmetric combinations centered at $d_2$:
+\[
+  E_1 := d_1 - 2d_2, \qquad E_2 := d_2(d_2 - d_1), \qquad F_1 := d_3 + d_4 - 2d_2, \qquad F_2 := (d_3 - d_2)(d_4 - d_2).
+\]
+Identically in $\Q[d_1, d_2, d_3, d_4]$, $F = E_2^2 - F_2^2 + E_2 F_1^2 - F_2 E_1^2 + E_1 F_1(F_2 - E_2)$. Define the degree-$0$ rational functions
+\[
+  W := \frac{F_1^2 - E_1^2 + 2(E_2 - F_2)}{(F_1 - E_1)^2}, \qquad
+  S_Z := \frac{E_1 F_1}{E_2 + F_2} + \frac{1}{2} - \frac{2 E_1 F_1}{(F_1 - E_1)^2} - \frac{(E_1 + F_1)(E_2 - F_2)}{(F_1 - E_1)^3},
+\]
+and set $Z_1 := S_Z + \frac{3}{2} W$ and $Z_2 := S_Z - \frac{3}{2} W = Z_1 - 3W$. At $q^* = (0:1:2:2)$, $(E_1, E_2, F_1, F_2) = (-2, 1, 2, 1)$, so $F_1 - E_1 = 4 \neq 0$ and $E_2 + F_2 = 2 \neq 0$. Thus $W, Z_1, Z_2$ are regular in a Zariski neighbourhood of $q^*$ with $W(q^*) = 0$ and $Z_1(q^*) = Z_2(q^*) = -1$. Moreover, modulo $F$ in $\Q[d_1, d_2, d_3, d_4]$, the following two master identities hold identically:
+\begin{equation}\label{eq:master}
+  (4\rho_0 + 1)^2\bigl(Z_1^2 - (W + 1)^3\bigr) \equiv Z_1^2 \pmod{F}, \qquad
+  (4\rho_4 + 1)^2\bigl(Z_2^2 - (1 - W)^3\bigr) \equiv Z_2^2 \pmod{F}.
+\end{equation}
+
+Suppose for contradiction that $C \subset S_{1/2}$ satisfies (1)--(3), and pick $p_* \in \widetilde{C}$ with $\nu(p_*) = q^*$. For every $p \in \nu^{-1}(q^*)$, $W(p) = 0$ and $Z_1(p) = Z_2(p) = -1$. By~(2) and~\eqref{eq:master}, neither $Z_1^2 - (W+1)^3$ nor $Z_2^2 - (1-W)^3$ vanishes identically on $\widetilde{C}$ (else $Z_1(p_*) = 0$ or $Z_2(p_*) = 0$, contradiction), so on $\widetilde{C}$,
+\[
+  (4\rho_0 + 1)^2 = \frac{Z_1^2}{Z_1^2 - (W + 1)^3}, \qquad
+  (4\rho_4 + 1)^2 = \frac{Z_2^2}{Z_2^2 - (1 - W)^3}.
+\]
+The map $(W|_C : Z_1|_C : 1)$ extends to a nonconstant morphism $\psi \colon \widetilde{C} \to \PP^2_{[W:Z_1:T]}$ sending $p_* \mapsto (0 : -1 : 1)$. Its image $\overline{C} := \psi(\widetilde{C})$ is an irreducible projective plane curve $V(f)$ for an irreducible homogeneous polynomial $f(W, Z_1, T) \in \C[W, Z_1, T]$ of degree $d \ge 1$, not proportional to $T$, $F_X := Z_1^2 T - (W + T)^3$, or $F_Y := (Z_1 - 3W)^2 T - (T - W)^3$.
+
+Parameterize the two cuspidal cubics $V(F_X)$ and $V(F_Y)$ on $T = 1$ by
+\[
+  \gamma_X(s) := (s^2 - 1,\, s^3,\, 1), \qquad \gamma_Y(r) := (1 - r^2,\, r^3 - 3r^2 + 3,\, 1)
+\]
+(so $Z_2 = Z_1 - 3W = r^3$ along $\gamma_Y$), and set $P(s) := f(\gamma_X(s)) \in \C[s]$ and $Q(r) := f(\gamma_Y(r)) \in \C[r]$. Both are nonzero, and $P(-1) = Q(-1) = 0$ since $(0 : -1 : 1) = \gamma_X(-1) = \gamma_Y(-1) \in \overline{C}$.
+
+We claim every root of $P$ and every root of $Q$ lies in $\{0, -1\}$. Indeed, if $P(s_0) = 0$ with $s_0 \notin \{0, -1\}$, there exists $p \in \widetilde{C}$ with $\psi(p) = \gamma_X(s_0)$; since $T = 1 \neq 0$, $W$ and $Z_1$ are regular at $p$ with $Z_1(p)^2 = s_0^6 \neq 0$ and $Z_1(p)^2 - (W(p) + 1)^3 = 0$, forcing $p$ to be a pole of $\rho_0$. By~(3), $\nu(p) = q^*$, so $\psi(p) = (0 : -1 : 1)$, giving $s_0^2 - 1 = 0$ and $s_0^3 = -1$, hence $s_0 = -1$, contradiction. Symmetrically, every root of $Q$ lies in $\{0, -1\}$.
+
+Consequently, there exist $c_1, c_2 \in \C^\times$, $k_1, k_2 \ge 0$, and $a, b \ge 1$ such that
+\[
+  P(s) = c_1 s^{k_1}(s + 1)^a, \qquad Q(r) = c_2 r^{k_2}(r + 1)^b.
+\]
+At $s = 1$ and $r = 1$, the two cuspidal cubics meet at the tacnode $(0, 1, 1)$ with \emph{opposite} tangent vectors:
+\[
+  \gamma_X(1) = (0, 1, 1) = \gamma_Y(1), \qquad \gamma_X'(1) = (2, 3, 0) = -\gamma_Y'(1).
+\]
+Putting $g(w, z) := f(w, z, 1)$, we have $P(1) = g(0, 1) = Q(1) \neq 0$ and $P'(1) = 2 g_w(0, 1) + 3 g_z(0, 1) = -Q'(1)$, so $P'(1)/P(1) + Q'(1)/Q(1) = 0$. On the other hand, logarithmic differentiation gives
+\[
+  0 = \frac{P'(1)}{P(1)} + \frac{Q'(1)}{Q(1)} = k_1 + \frac{a}{2} + k_2 + \frac{b}{2} = k_1 + k_2 + \frac{a + b}{2} \ge 1 > 0,
+\]
+a contradiction.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main} and comparison with codimension $3$}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Since $B_0(D) \ge 1$ and $B_4(D) \ge 1$ for every $c = 4$ degree sequence, any violation of Main Conjecture~(1) occurs at $i \in \{1, 2, 3\}$. By Theorem~\ref{thm:sr-finite}, there are only finitely many violators at $i = 1$ and $i = 3$. By Theorem~\ref{thm:st-nondense}, for each $t \in T_2 \setminus \{\tfrac12\}$ there are only finitely many $i = 2$ violators on $S_t$, and all but finitely many $i = 2$ violators on $S_{1/2}$ lie on finitely many irreducible curves $C_1, \dots, C_k \subset S_{1/2}$. By Theorems~\ref{thm:st-curves} and~\ref{thm:s12-curves}, no irreducible curve on $S_{1/2}$ carries infinitely many $i = 2$ violators. Hence the total set of non-degenerate $c = 4$ arithmetic obstructions to Main Conjecture~(1) is finite.
+\end{proof}
+
+\begin{remark}[Contrast with $c = 3$]
+In codimension $c = 3$, the analogous violation locus $B_1 = 2$, $B_0 = 1$ cuts out the curve $S_2^{(c=3)} \cong \PP^1_t$ with $x_2 = t$, $x_3 = 1/(2t)$, where $\pi_2(t) = 2(1 - t)^2/(1 - 2t^2)$ and $\pi_3 = \pi_2 - 1$ have polar divisor $D = \{1 - 2t^2 = 0\}$ of degree $2$. Thus $\deg(K_{\PP^1} + D) = -2 + 2 = 0$ and the curve is log Calabi--Yau rather than of log general type, precisely matching the infinite Pell family of~\cite[Theorem~3]{BHW2025}.
+\end{remark}
+
+\section*{Verification and Acknowledgments}
+Every polynomial identity, resultant, discriminant, Gr\"obner-basis singularity classification, blow-up chart, logarithmic $2$-form calculation, and Klein-$4$ invariant check in this note is independently verified in exact rational arithmetic (zero floating-point approximations) by the standalone SymPy script \texttt{verify\_alt.py} at \url{https://github.com/linh-math-proofs/boocher-huang-wolf-2512-24320-q7}. AI tools alongside formal and computational checks were used in working out and verifying the results in this note.
+
+\begin{thebibliography}{10}
+
+\bibitem{A2026}
+L.~Alp\"oge,
+\emph{Lang--Vojta finiteness for varieties of log general type},
+2026, \url{https://alpo.ge}.
+
+\bibitem{BHW2025}
+A.~Boocher, N.~Huang, and H.~Wolf,
+\emph{Arithmetic in the Boij S\"oderberg cone},
+preprint, \texttt{arXiv:2512.24320v1} (2025).
+
+\bibitem{HK1984}
+J.~Herzog and M.~K\"uhl,
+\emph{On the Betti numbers of finite pure and linear resolutions},
+Comm.\ Algebra \textbf{12} (1984), no.~13--14, 1627--1646.
+
+\bibitem{HS2000}
+M.~Hindry and J.~H.~Silverman,
+\emph{Diophantine Geometry: An Introduction},
+Graduate Texts in Mathematics, vol.~201, Springer-Verlag, New York, 2000.
+
+\bibitem{S1929}
+C.~L.~Siegel,
+\emph{\"Uber einige Anwendungen Diophantischer Approximationen},
+Abh.\ Preuss.\ Akad.\ Wiss., Phys.-Math.\ Kl.\ (1929), no.~1, 1--70.
+
+\end{thebibliography}
+
+\end{document}
