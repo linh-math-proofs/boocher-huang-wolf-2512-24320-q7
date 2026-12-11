@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this work or its formalization, please cite it as below."
 title: "Only finitely many codimension-four arithmetic obstructions in the Boij–Söderberg cone"
+version: "1.0.0"
 type: software
 authors:
   - given-names: "Linh V. H."
@@ -14,7 +15,15 @@ keywords:
   - "mathematics"
 references:
   - type: article
-    title: "Source problem arXiv:2512.24320"
+    title: "Arithmetic in the Boij Söderberg Cone"
+    authors:
+      - given-names: "Adam"
+        family-names: "Boocher"
+      - given-names: "Noah"
+        family-names: "Huang"
+      - given-names: "Harrison"
+        family-names: "Wolf"
+    year: 2025
     identifiers:
       - type: other
         value: "arXiv:2512.24320"
