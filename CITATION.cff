@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this work or its formalization, please cite it as below."
+title: "Only finitely many codimension-four arithmetic obstructions in the Boij–Söderberg cone"
+type: software
+authors:
+  - given-names: "Linh V. H."
+    family-names: "Le"
+    orcid: "https://orcid.org/0009-0009-4743-5806"
+abstract: "Boocher, Huang, and Wolf (arXiv:2512.24320v1) showed that in codimension c = 3 there are infinitely many non-degenerate degree sequences D = (0, d_1, , d_c) whose primitive Herzog–Kühl pure Betti vector B(D) violates the Buchsbaum–Eisenbud–Horrocks rank bound B_i(D) ≥ ci (Main Conjecture (1)), and asked in Question 7 whether the same infinitude holds for every codimension c ≥ 4. We answer this question in the negative at c = 4: there are only finitely many non-degenerate codimension-4 degree sequences violating Main Conjecture (1). Every such violator lies on one of three cubic surfaces S_r (for indices i ∈ \\1, 3\\) or nine quartic K3 surfaces S_t (for index i = 2) with bounded-denominator Herzog–Kühl ratios. For all twelve surfaces we construct explicit -rational strict normal crossings log resolutions by elementary point blow-ups carrying global logarithmic 2-forms with algebraically independent ratios, so Lang–Vojta finiteness for surfaces of log general type restricts all but finitely many violators to finitely many algebraic curves. Using Siegel's theorem, explicit hyperelliptic genus computations, and an elementary Klein-4 tacnode argument on the unique critical surface S_1/2, we prove that no algebraic curve carries infinitely many violators. All algebraic, blow-up, and singularity calculations are accompanied by a standalone exact-arithmetic SymPy verification script."
+license: "Apache-2.0"
+repository-code: "https://github.com/linh-math-proofs/boocher-huang-wolf-2512-24320-q7"
+date-released: "2026-12-11"
+keywords:
+  - "mathematics"
+references:
+  - type: article
+    title: "Source problem arXiv:2512.24320"
+    identifiers:
+      - type: other
+        value: "arXiv:2512.24320"
+        description: "arXiv identifier of the source problem"
+    url: "https://arxiv.org/abs/2512.24320"
